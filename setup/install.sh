@@ -2,9 +2,12 @@
 #
 # Wire this second-brain into Claude Code.
 #
-# Installs the SessionEnd autocommit hook and merges the second-brain entries
-# into ~/.claude/settings.json (permissions + SessionStart/SessionEnd hooks).
-# Safe to re-run: existing second-brain entries are detected and left alone.
+# Installs the SessionStart reminders hook and the SessionEnd autocommit hook,
+# and merges the second-brain entries into ~/.claude/settings.json
+# (permissions + SessionStart/SessionEnd hooks). Safe to re-run: existing
+# second-brain entries are detected and left alone. An older install's
+# SessionStart entry (the one that cat'ed the rules and the whole TODO.md) is
+# replaced by the reminders hook.
 #
 # Usage:
 #   ./setup/install.sh              # vault is ~/second-brain
@@ -27,11 +30,13 @@ VAULT="${VAULT/#\~/$HOME}"
 [ -d "$VAULT" ] || { echo "error: no vault at $VAULT — clone it there first, or set VAULT=" >&2; exit 1; }
 [ -f "$VAULT/.claude/rules/capture.md" ] || { echo "error: $VAULT doesn't look like a second-brain (no .claude/rules/capture.md)" >&2; exit 1; }
 
-# 1. The autocommit hook.
+# 1. The hooks.
 mkdir -p "$HOOKS_DIR"
 if [ -z "$DRY_RUN" ]; then
-  install -m 755 "$SCRIPT_DIR/hooks/second-brain-autocommit.sh" "$HOOKS_DIR/second-brain-autocommit.sh"
-  echo "installed $HOOKS_DIR/second-brain-autocommit.sh"
+  for hook in second-brain-session-start.sh second-brain-autocommit.sh; do
+    install -m 755 "$SCRIPT_DIR/hooks/$hook" "$HOOKS_DIR/$hook"
+    echo "installed $HOOKS_DIR/$hook"
+  done
 fi
 
 # 2. settings.json. Absolute paths for the permission rules, ~ for the hook
@@ -39,13 +44,20 @@ fi
 mkdir -p "$CLAUDE_DIR"
 [ -f "$SETTINGS" ] || echo '{}' > "$SETTINGS"
 
-SESSION_START_CMD="date '+Current date and time: %Y-%m-%d %H:%M (%A)'; cat $VAULT/.claude/rules/capture.md $VAULT/.claude/rules/todo.md $VAULT/TODO.md 2>/dev/null || true"
+# Both hooks default to ~/second-brain; a vault elsewhere is passed in.
+if [ "$VAULT" = "$HOME/second-brain" ]; then
+  START_CMD="$HOOKS_DIR/second-brain-session-start.sh"
+  END_CMD="$HOOKS_DIR/second-brain-autocommit.sh"
+else
+  START_CMD="SECOND_BRAIN_VAULT='$VAULT' $HOOKS_DIR/second-brain-session-start.sh"
+  END_CMD="SECOND_BRAIN_AUTOCOMMIT_VAULT='$VAULT' $HOOKS_DIR/second-brain-autocommit.sh"
+fi
 
 MERGED="$(
   jq \
     --arg vault "$VAULT" \
-    --arg hook "$HOOKS_DIR/second-brain-autocommit.sh" \
-    --arg start_cmd "$SESSION_START_CMD" '
+    --arg start_cmd "$START_CMD" \
+    --arg end_cmd "$END_CMD" '
     def has_sb($path; $needle):
       [getpath($path) // [] | .[]? | .hooks[]? | .command // ""]
       | any(contains($needle));
@@ -58,7 +70,13 @@ MERGED="$(
         "Bash(cd " + $vault + " && git *)"
       ] | unique
     )
-    | if has_sb(["hooks","SessionStart"]; "/.claude/rules/capture.md") then .
+    # The old SessionStart entry injected the rules and the whole TODO.md.
+    | if .hooks.SessionStart then
+        .hooks.SessionStart |= map(select(
+          [.hooks[]? | .command // ""] | any(contains("/.claude/rules/capture.md")) | not
+        ))
+      else . end
+    | if has_sb(["hooks","SessionStart"]; "second-brain-session-start.sh") then .
       else .hooks.SessionStart = ((.hooks.SessionStart // []) + [{
         matcher: "",
         hooks: [{ type: "command", command: $start_cmd }]
@@ -68,8 +86,8 @@ MERGED="$(
         matcher: "",
         hooks: [{
           type: "command",
-          command: $hook,
-          timeout: 120,
+          command: $end_cmd,
+          timeout: 60,
           statusMessage: "Auto-committing second-brain notes"
         }]
       }]) end

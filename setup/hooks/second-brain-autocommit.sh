@@ -4,7 +4,7 @@
 #
 # When the vault has changes, a Claude Haiku one-shot writes a <=60-char commit
 # subject from the diff, then this script commits (with a Claude attribution
-# trailer) and pushes. Runs for every Claude Code session, but only ever touches
+# trailer), rebases onto anything another machine pushed, and pushes. Runs for every Claude Code session, but only ever touches
 # the hardcoded vault path below.
 #
 # Set SECOND_BRAIN_AUTOCOMMIT_DRY_RUN=1 to print what it would do without
@@ -15,7 +15,9 @@ set -uo pipefail
 VAULT="${SECOND_BRAIN_AUTOCOMMIT_VAULT:-$HOME/second-brain}"
 MODEL="claude-haiku-4-5-20251001"
 FALLBACK_SUBJECT="Update vault notes"
-GEN_TIMEOUT=90
+# Claude Code ends a SessionEnd hook at its settings `timeout`, and never later
+# than 60 s. The subject gets 15 s so the commit and push always fit after it.
+GEN_TIMEOUT=15
 
 # Recursion guard. The subject-line step below spawns a nested `claude -p`, and a
 # headless run still fires SessionEnd hooks. Two things stop the loop: this
@@ -96,4 +98,11 @@ fi
 
 git add -A
 git commit --quiet -m "$SUBJECT" -m "$BODY" || exit 0
+# Another machine may have pushed since this session's start. Rebase onto it
+# (TODO.md merges by union, see .gitattributes); on a conflict, back out and
+# leave the commit local for next time rather than half-rebased.
+if ! git pull --rebase --quiet >/dev/null 2>&1; then
+  git rebase --abort 2>/dev/null
+  exit 0
+fi
 git push --quiet 2>/dev/null || git push 2>&1 | tail -n2

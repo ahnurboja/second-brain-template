@@ -95,17 +95,24 @@ When multiple notes converge on a topic (4+ concept notes):
 
 Every time you write a note:
 
-1. Add 3-7 `[[wikilinks]]` to related notes
-2. Create stubs for linked notes that don't exist yet
+1. Add the `[[wikilinks]]` the note genuinely needs (usually 3-7)
+
+   **Links must be direct.** Link two notes only when one actually involves the other, not
+   because they share a neighbour. If A links to B and B links to C, that's no reason to
+   link A to C: a reader gets from A to C through B. Fewer, explicit links beat a padded
+   list. If a note has fewer than 3 honest links, leave it that way.
+2. **No broken links.** If a linked note doesn't exist, decide: create it (when there's more than a
+   line to say, or it recurs) or drop the brackets and leave plain text
 3. Add backlinks from existing notes to the new one (update their Connections/Related sections)
 
 ### Lint
 
 Periodically (at least every few sessions, or when asked):
 
-1. Check for broken wikilinks — notes linked but not created (stubs without content)
+1. Check for broken wikilinks — links to notes that don't exist. Fix each one: create the note or drop the brackets
 2. Check for orphan notes — notes with no incoming links
 3. Check for stale frontmatter — missing `title`, `date`, `type`, or `status`
+4. List the largest notes — a note that has grown by appended dated sections is a sign the "promote, don't append" rule in `.claude/rules/capture.md` was skipped; offer to split it
 
 ## Version control
 
@@ -132,6 +139,24 @@ When the user asks a question, asks you to recall something, or wants to find in
 When the user asks you to create a note, capture something, or write down an idea:
 
 1. **One idea, one file.** Don't stuff multiple topics into one note. If the user gives you a brain dump, split it into atomic notes and link them.
+
+   **Lists become wikilinks once entries carry more than a name.** A list whose rows hold
+   only labels can stay inline. The moment entries start accumulating structure —
+   addresses, links, opinions, hours, ratings — each entry becomes its own note and the
+   list becomes a list of `[[wikilinks]]`. This is the same rule [[TODO]] already follows
+   ("keep each line short; put the detail in its own note and link it"), applied
+   everywhere.
+
+   Two qualifiers:
+
+   - **Split by the nature of the fact, not just by size.** Durable facts (address, maps
+     link, verdict, what to order) belong in the entry's own note. Per-occurrence facts
+     (the date you went, what it was for) stay in the list, which keeps working as a time
+     series. A log doesn't become a bare index — it becomes dates plus wikilinks.
+   - **Promote, don't pre-create.** A row earns its own note when there's more than a line
+     to say about it, or it recurs. A one-off with a one-line verdict stays a row —
+     spawning a near-empty note per entry just feeds the orphan pile the Lint workflow
+     exists to catch.
 2. **Frontmatter first.** Every note starts with YAML frontmatter with the correct fields for its type (see Frontmatter above).
 3. **Filename = title.** Use the title as the filename in kebab-case (e.g., `learning-principles.md`). No dates in filenames unless inherently temporal. **Exception: person notes** — filename is the title Title Cased with hyphens for spaces (e.g., `Mum.md`, `Sam-Rivera.md`), not lowercase kebab-case. Prefer just the first name / how the user refers to them unless a full name is needed to disambiguate. **Exception: travel-log notes** (`travel/<year>/`) — filename/title is just the place, Title Cased, no year suffix (the year folder already disambiguates) and no country (e.g. `Lisbon.md`, not `Lisbon-Portugal.md` — put the country in the note body instead). If a trip spans multiple places, a short list in the name is fine (e.g. `New-York-Toronto.md`) — only reach for a single covering name (e.g. `Southeast-Asia.md`) if the list would otherwise get long or unwieldy. Either way, list the actual cities/countries in the note body.
 4. **Link generously.** Every time you mention a concept that has (or should have) its own note, wrap it in `[[wikilinks]]`. A note with no links is a dead end.

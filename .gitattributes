@@ -1,0 +1,3 @@
+# Two machines add tasks concurrently; keep both sides' lines instead of
+# conflicting. Not for prose notes, where a union merge would garble text.
+TODO.md merge=union

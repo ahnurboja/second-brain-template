@@ -1,0 +1,63 @@
+/* Root-folder colour coding for the file explorer.
+ *
+ * The hexes match the graph view's colorGroups in graph.json, so a note is
+ * the same colour in the sidebar as its node is in the graph. Change one and
+ * change the other.
+ *
+ * Each rule covers three things: the root folder itself, any subfolder under
+ * it (travel/2025), and every file under it at any depth.
+ */
+
+/* Root folders stand out from their contents. Matching on "no slash in the
+   path" is what distinguishes a root folder from a nested one. */
+.nav-folder-title[data-path]:not([data-path*="/"]) {
+  font-weight: 600;
+}
+
+/* topics — blue */
+.nav-folder-title[data-path="topics"],
+.nav-folder-title[data-path^="topics/"],
+.nav-file-title[data-path^="topics/"] {
+  --nav-item-color: #4a90d9;
+  --nav-item-color-hover: #4a90d9;
+}
+
+/* projects — orange */
+.nav-folder-title[data-path="projects"],
+.nav-folder-title[data-path^="projects/"],
+.nav-file-title[data-path^="projects/"] {
+  --nav-item-color: #e07b39;
+  --nav-item-color-hover: #e07b39;
+}
+
+/* research — green */
+.nav-folder-title[data-path="research"],
+.nav-folder-title[data-path^="research/"],
+.nav-file-title[data-path^="research/"] {
+  --nav-item-color: #4caf50;
+  --nav-item-color-hover: #4caf50;
+}
+
+/* career — brick red */
+.nav-folder-title[data-path="career"],
+.nav-folder-title[data-path^="career/"],
+.nav-file-title[data-path^="career/"] {
+  --nav-item-color: #c0392b;
+  --nav-item-color-hover: #c0392b;
+}
+
+/* travel — gold */
+.nav-folder-title[data-path="travel"],
+.nav-folder-title[data-path^="travel/"],
+.nav-file-title[data-path^="travel/"] {
+  --nav-item-color: #f2c94c;
+  --nav-item-color-hover: #f2c94c;
+}
+
+/* people — purple */
+.nav-folder-title[data-path="people"],
+.nav-folder-title[data-path^="people/"],
+.nav-file-title[data-path^="people/"] {
+  --nav-item-color: #a972d6;
+  --nav-item-color-hover: #a972d6;
+}
