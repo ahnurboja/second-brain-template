@@ -25,6 +25,12 @@ When in doubt, offer to capture and let the user decide.
 
 Full conventions are in the vault's CLAUDE.md: `~/second-brain/.claude/CLAUDE.md`
 
+## Adding to an existing note
+
+**Adding to an existing note is normal** — a new fact, a status change, an answered question goes into the relevant section, rewriting anything it makes stale (including `## For future Claude`). **Promote, don't append, when the addition is its own piece of work**: a version, a review, a decision, or a follow-up investigation that needs its own dated heading and several paragraphs of reasoning. That gets its own note, and the parent gets a one-line link plus an updated current state.
+
+Two tests: would it need its own `## … (date)` heading, or does it slot into an existing section? And does it carry its own reasoning ("we measured X, the obvious guess was wrong, here's the fix"), or is it just a fact ("their birthday is 9 September")? A new fact about a person always goes in their note.
+
 ## Examples
 
 ✅ **Capture:** "The user manages macOS configuration with nix-darwin" → `topics/nix-darwin.md`
