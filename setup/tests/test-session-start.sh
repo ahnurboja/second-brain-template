@@ -60,6 +60,16 @@ check "due: past, today, this morning, this minute, conditional, undated; not to
 - [ ] under the subheading" \
 "$(run_hook "$TODO_MD" "2026-10-06 10:30" | reminders_of)"
 
+check "items inside an HTML comment are not reminders" \
+"- [ ] (from 2026-01-02) real" \
+"$(run_hook '## Reminders
+
+<!-- Example:
+- [ ] (from 2026-01-01) commented out
+-->
+<!-- - [ ] (from 2026-01-01) one-line comment -->
+- [ ] (from 2026-01-02) real' "2026-10-06 10:30" | reminders_of)"
+
 check "the first line is the date line" \
 "Current date and time: 2026-10-06 10:30" \
 "$(run_hook "$TODO_MD" "2026-10-06 10:30" | head -1)"

@@ -7,11 +7,48 @@
   "showOrphans": true,
   "collapse-color-groups": false,
   "colorGroups": [
-    { "query": "path:topics", "color": { "a": 1, "rgb": 4886745 } },
-    { "query": "path:projects", "color": { "a": 1, "rgb": 14711609 } },
-    { "query": "path:research", "color": { "a": 1, "rgb": 5025616 } },
-    { "query": "path:travel", "color": { "a": 1, "rgb": 16098851 } },
-    { "query": "path:people", "color": { "a": 1, "rgb": 5793216 } }
+    {
+      "query": "path:\"topics/\"",
+      "color": {
+        "a": 1,
+        "rgb": 4886745
+      }
+    },
+    {
+      "query": "path:\"projects/\"",
+      "color": {
+        "a": 1,
+        "rgb": 14711609
+      }
+    },
+    {
+      "query": "path:\"research/\"",
+      "color": {
+        "a": 1,
+        "rgb": 5025616
+      }
+    },
+    {
+      "query": "path:\"career/\"",
+      "color": {
+        "a": 1,
+        "rgb": 12597547
+      }
+    },
+    {
+      "query": "path:\"travel/\"",
+      "color": {
+        "a": 1,
+        "rgb": 15911244
+      }
+    },
+    {
+      "query": "path:\"people/\"",
+      "color": {
+        "a": 1,
+        "rgb": 11104982
+      }
+    }
   ],
   "collapse-display": true,
   "showArrow": false,

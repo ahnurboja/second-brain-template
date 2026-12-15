@@ -26,7 +26,7 @@
           {
             "type": "command",
             "command": "~/.claude/hooks/second-brain-autocommit.sh",
-            "timeout": 120,
+            "timeout": 60,
             "statusMessage": "Auto-committing second-brain notes"
           }
         ]

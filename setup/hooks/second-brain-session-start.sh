@@ -7,7 +7,8 @@
 # leaves out any whose `(from YYYY-MM-DD)` or `(from YYYY-MM-DD HH:MM)`
 # constraint hasn't come yet, so Claude never sees a reminder early. A
 # plain-English condition (`(only when at the desk)`) is passed through for
-# Claude to judge. With nothing due, only the date line is printed.
+# Claude to judge. Items inside an HTML comment are ignored. With nothing
+# due, only the date line is printed.
 #
 # First it fast-forwards the vault, so reminders added from another machine
 # show up. That pull is silent: offline, diverged or unauthenticated, it gives
@@ -45,6 +46,15 @@ echo "Current date and time: $NOW$WEEKDAY"
 # are zero-padded ISO.
 DUE="$(
   awk -v now="$NOW" '
+    # Skip HTML comments, such as the commented-out example in a new TODO.md.
+    in_comment {
+      if (index($0, "-->")) in_comment = 0
+      next
+    }
+    /^[ \t]*<!--/ {
+      if (!index($0, "-->")) in_comment = 1
+      next
+    }
     /^##[ \t]/ {
       heading = $0
       sub(/^##[ \t]+/, "", heading)

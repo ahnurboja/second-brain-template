@@ -87,7 +87,7 @@ MERGED="$(
         hooks: [{
           type: "command",
           command: $end_cmd,
-          timeout: 120,
+          timeout: 60,
           statusMessage: "Auto-committing second-brain notes"
         }]
       }]) end
